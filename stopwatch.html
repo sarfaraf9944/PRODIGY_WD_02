@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch Web App</title>
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  /* Wallpaper background */
+  background: url('https://images.unsplash.com/photo-1605902711622-cfb43c4439a3?auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+  position: relative;
+}
+
+/* Overlay to make stopwatch readable */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.4); /* semi-transparent dark overlay */
+  z-index: 0;
+}
+
+.stopwatch-container {
+  position: relative;
+  z-index: 1;
+  background-color: rgba(255, 255, 255, 0.85); /* slightly transparent */
+  padding: 30px 50px;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  text-align: center;
+  width: 300px;
+}
+
+h1 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+#display {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  color: #111;
+}
+
+.buttons button {
+  padding: 8px 15px;
+  margin: 5px;
+  font-size: 1rem;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  transition: background-color 0.3s;
+}
+
+#start { background-color: #28a745; }
+#start:hover { background-color: #218838; }
+
+#stop { background-color: #dc3545; }
+#stop:hover { background-color: #c82333; }
+
+#reset { background-color: #6c757d; }
+#reset:hover { background-color: #5a6268; }
+
+#lap { background-color: #fd7e14; }
+#lap:hover { background-color: #e8590c; }
+
+.laps {
+  margin-top: 20px;
+  text-align: left;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.laps ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.laps li {
+  padding: 5px 0;
+  border-bottom: 1px solid #ddd;
+  font-family: monospace;
+  color: #111;
+}
+</style>
+</head>
+<body>
+
+<div class="stopwatch-container">
+  <h1>Stopwatch</h1>
+  <div id="display">00:00:00</div>
+  <div class="buttons">
+    <button id="start">Start</button>
+    <button id="stop">Stop</button>
+    <button id="reset">Reset</button>
+    <button id="lap">Lap</button>
+  </div>
+  <div class="laps">
+    <ul id="laps-list"></ul>
+  </div>
+</div>
+
+<script>
+let hours = 0, minutes = 0, seconds = 0;
+let interval = null;
+
+const display = document.getElementById('display');
+const lapsList = document.getElementById('laps-list');
+
+function updateDisplay() {
+  const h = hours.toString().padStart(2, '0');
+  const m = minutes.toString().padStart(2, '0');
+  const s = seconds.toString().padStart(2, '0');
+  display.textContent = `${h}:${m}:${s}`;
+}
+
+function startTimer() {
+  if (interval) return;
+  interval = setInterval(() => {
+    seconds++;
+    if (seconds === 60) { seconds = 0; minutes++; }
+    if (minutes === 60) { minutes = 0; hours++; }
+    updateDisplay();
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(interval);
+  interval = null;
+}
+
+function resetTimer() {
+  stopTimer();
+  hours = 0; minutes = 0; seconds = 0;
+  updateDisplay();
+  lapsList.innerHTML = '';
+}
+
+function lapTimer() {
+  const li = document.createElement('li');
+  li.textContent = display.textContent;
+  lapsList.appendChild(li);
+  lapsList.scrollTop = lapsList.scrollHeight;
+}
+
+document.getElementById('start').addEventListener('click', startTimer);
+document.getElementById('stop').addEventListener('click', stopTimer);
+document.getElementById('reset').addEventListener('click', resetTimer);
+document.getElementById('lap').addEventListener('click', lapTimer);
+</script>
+
+</body>
+</html>
